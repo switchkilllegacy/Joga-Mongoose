@@ -20,11 +20,6 @@ class ArticleRepository {
 
     return mapToEntity(article);
   };
-
-  deleteByPk = async (id) => {
-    const article = await this.Article.findByIdAndDelete(id);
-    return article ? 1 : 0;
-  };
 }
 
 module.exports = ArticleRepository;

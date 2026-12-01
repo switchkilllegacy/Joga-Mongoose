@@ -20,15 +20,15 @@ const validateArticleData = (data, partial = false) => {
     throw badRequest('Article data must be an object');
   }
 
-  if (Object.keys(data).some((field) => !ARTICLE_FIELDS.includes(field))) {
-    throw badRequest('Article data contains unsupported fields');
+  if (partial && Object.keys(data).length === 0) {
+    throw badRequest('At least one article field must be provided');
   }
 
-  if (
-    partial &&
-    Object.keys(data).length === 0
-  ) {
-    throw badRequest('At least one article field must be provided');
+  const allowedFields = partial
+    ? [...ARTICLE_FIELDS, 'published']
+    : ARTICLE_FIELDS;
+  if (Object.keys(data).some((field) => !allowedFields.includes(field))) {
+    throw badRequest('Article data contains unsupported fields');
   }
 
   if (
@@ -58,6 +58,18 @@ const validateArticleData = (data, partial = false) => {
         throw badRequest('author_id must be a valid MongoDB ObjectId');
       }
       validatedData[field] = value;
+      continue;
+    }
+
+    if (field === 'published') {
+      if (
+        typeof value !== 'string' ||
+        value.trim().length === 0 ||
+        Number.isNaN(Date.parse(value))
+      ) {
+        throw badRequest('published must be a valid date');
+      }
+      validatedData[field] = new Date(value);
       continue;
     }
 
@@ -113,6 +125,16 @@ class ArticleAdminService extends ArticleService {
     }
 
     return article;
+  };
+
+  deleteArticle = async (id) => {
+    const deletedCount = await this.articleRepository.deleteByPk(id);
+
+    if (deletedCount === 0) {
+      const error = new Error(`Article with id "${id}" not found`);
+      error.statusCode = 404;
+      throw error;
+    }
   };
 }
 
