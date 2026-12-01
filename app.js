@@ -40,10 +40,7 @@ class Application {
     const articleAdminController = new ArticleAdminController(articleService);
     const articleAdminRouter = new ArticleAdminRouter(articleAdminController);
 
-    const authorRepository = new AuthorRepository(
-      this.models.Author,
-      this.models.Article,
-    );
+    const authorRepository = new AuthorRepository(this.models.Author);
     const authorService = new AuthorService(authorRepository);
     const authorController = new AuthorController(authorService);
     const authorRouter = new AuthorRouter(authorController);

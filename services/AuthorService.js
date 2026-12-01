@@ -8,7 +8,7 @@ class AuthorService {
   };
 
   getAuthorArticles = async (id) => {
-    const author = await this.authorRepository.findByPk(id);
+    const author = await this.authorRepository.findByIdWithArticles(id);
 
     if (!author) {
       const error = new Error(`Author with id "${id}" not found`);

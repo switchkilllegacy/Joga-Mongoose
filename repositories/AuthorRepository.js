@@ -1,9 +1,8 @@
 const { toArticle, toAuthor } = require('./mappers');
 
 class AuthorRepository {
-  constructor(AuthorModel, ArticleModel) {
+  constructor(AuthorModel) {
     this.Author = AuthorModel;
-    this.Article = ArticleModel;
   }
 
   findAll = async () => {
@@ -11,18 +10,22 @@ class AuthorRepository {
     return authors.map(toAuthor);
   };
 
-  findByPk = async (id) => {
-    const author = await this.Author.findById(id).lean();
+  findByIdWithArticles = async (id) => {
+    if (typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)) {
+      return null;
+    }
+
+    const author = await this.Author.findById(id)
+      .populate('articles')
+      .lean();
 
     if (!author) {
       return null;
     }
 
-    const articles = await this.Article.find({ author_id: author._id }).lean();
-
     return {
       ...toAuthor(author),
-      articles: articles.map(toArticle),
+      articles: (author.articles || []).map(toArticle),
     };
   };
 }
