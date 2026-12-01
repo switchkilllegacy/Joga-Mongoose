@@ -10,4 +10,11 @@ const tagSchema = new mongoose.Schema(
   },
 );
 
+tagSchema.virtual('articles', {
+  ref: 'Article',
+  localField: '_id',
+  foreignField: 'tags',
+  justOne: false,
+});
+
 module.exports = mongoose.model('Tag', tagSchema);

@@ -8,6 +8,10 @@ const AuthorRepository = require('./repositories/AuthorRepository');
 const AuthorService = require('./services/AuthorService');
 const AuthorController = require('./controllers/AuthorController');
 const AuthorRouter = require('./routes/AuthorRouter');
+const TagRepository = require('./repositories/TagRepository');
+const TagService = require('./services/TagService');
+const TagController = require('./controllers/TagController');
+const TagRouter = require('./routes/TagRouter');
 const ArticleAdminController = require('./controllers/admin/ArticleAdminController');
 const ArticleAdminRouter = require('./routes/ArticleAdminRouter');
 const ErrorHandler = require('./middleware/errorHandler');
@@ -46,9 +50,15 @@ class Application {
     const authorController = new AuthorController(authorService);
     const authorRouter = new AuthorRouter(authorController);
 
+    const tagRepository = new TagRepository(this.models.Tag);
+    const tagService = new TagService(tagRepository);
+    const tagController = new TagController(tagService);
+    const tagRouter = new TagRouter(tagController);
+
     this.app.use('/', articleRouter.getRouter());
     this.app.use('/', articleAdminRouter.getRouter());
     this.app.use('/', authorRouter.getRouter());
+    this.app.use('/', tagRouter.getRouter());
     this.app.use((req, res, next) => {
       const error = new Error(`Route ${req.method} ${req.path} not found`);
       error.statusCode = 404;
