@@ -15,16 +15,15 @@ const toArticle = (article) => {
     ...fields,
   };
 
-  if (authorReference != null) {
-    const isPopulated =
-      typeof authorReference === 'object' && 'name' in authorReference;
-    result.author_id = toId(
-      isPopulated ? authorReference._id : authorReference,
-    );
-
-    if (isPopulated) {
-      result.author = toAuthor(authorReference);
-    }
+  if (authorReference == null) {
+    result.author_id = authorReference;
+  } else if (
+    typeof authorReference === 'object' &&
+    'name' in authorReference
+  ) {
+    result.author_id = toAuthor(authorReference);
+  } else {
+    result.author_id = toId(authorReference);
   }
 
   return result;
