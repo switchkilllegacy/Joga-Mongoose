@@ -1,0 +1,84 @@
+const ArticleService = require('./ArticleService');
+
+const ARTICLE_FIELDS = ['name', 'slug', 'image', 'body', 'author_id', 'tags'];
+const REQUIRED_ARTICLE_FIELDS = [
+  'name',
+  'slug',
+  'image',
+  'body',
+  'author_id',
+];
+
+const badRequest = (message) => {
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
+};
+
+const validateArticleData = (data) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw badRequest('Article data must be an object');
+  }
+
+  if (Object.keys(data).some((field) => !ARTICLE_FIELDS.includes(field))) {
+    throw badRequest('Article data contains unsupported fields');
+  }
+
+  if (
+    REQUIRED_ARTICLE_FIELDS.some(
+      (field) => !Object.prototype.hasOwnProperty.call(data, field),
+    )
+  ) {
+    throw badRequest(
+      'Article name, slug, image, body, and author_id are required',
+    );
+  }
+
+  const validatedData = {};
+
+  for (const [field, value] of Object.entries(data)) {
+    if (['name', 'slug', 'image', 'body'].includes(field)) {
+      if (typeof value !== 'string' || value.trim().length === 0) {
+        throw badRequest(`${field} must be a non-empty string`);
+      }
+      validatedData[field] = value;
+      continue;
+    }
+
+    if (field === 'author_id') {
+      if (typeof value !== 'string' || !/^[a-f\d]{24}$/i.test(value)) {
+        throw badRequest('author_id must be a valid MongoDB ObjectId');
+      }
+      validatedData[field] = value;
+      continue;
+    }
+
+    if (
+      field === 'tags' &&
+      (!Array.isArray(value) ||
+        value.some(
+          (tagId) =>
+            typeof tagId !== 'string' || !/^[a-f\d]{24}$/i.test(tagId),
+        ))
+    ) {
+      throw badRequest('tags must be an array of valid MongoDB ObjectIds');
+    }
+
+    validatedData[field] = value;
+  }
+
+  return validatedData;
+};
+
+class ArticleAdminService extends ArticleService {
+  createArticle = async (articleData) => {
+    const validatedData = validateArticleData(articleData);
+
+    return await this.articleRepository.create({
+      ...validatedData,
+      published: new Date(),
+    });
+  };
+}
+
+module.exports = ArticleAdminService;

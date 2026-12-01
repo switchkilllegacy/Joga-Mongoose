@@ -1,3 +1,5 @@
+const ArticleController = require('../ArticleController');
+
 const parseArticleId = (idParam) => {
   if (!/^[a-f\d]{24}$/i.test(idParam)) {
     const error = new Error('Article ID must be a valid MongoDB ObjectId');
@@ -8,9 +10,9 @@ const parseArticleId = (idParam) => {
   return idParam;
 };
 
-class ArticleAdminController {
+class ArticleAdminController extends ArticleController {
   constructor(articleService) {
-    this.articleService = articleService;
+    super(articleService);
   }
 
   createArticle = async (req, res, next) => {

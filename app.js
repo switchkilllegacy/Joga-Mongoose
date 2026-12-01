@@ -1,7 +1,9 @@
 const express = require('express');
 
 const ArticleRepository = require('./repositories/ArticleRepository');
+const ArticleAdminRepository = require('./repositories/ArticleAdminRepository');
 const ArticleService = require('./services/ArticleService');
+const ArticleAdminService = require('./services/ArticleAdminService');
 const ArticleController = require('./controllers/ArticleController');
 const ArticleRouter = require('./routes/ArticleRouter');
 const AuthorRepository = require('./repositories/AuthorRepository');
@@ -42,7 +44,15 @@ class Application {
     const articleService = new ArticleService(articleRepository);
     const articleController = new ArticleController(articleService);
     const articleRouter = new ArticleRouter(articleController);
-    const articleAdminController = new ArticleAdminController(articleService);
+    const articleAdminRepository = new ArticleAdminRepository(
+      this.models.Article,
+      this.models.Author,
+      this.models.Tag,
+    );
+    const articleAdminService = new ArticleAdminService(articleAdminRepository);
+    const articleAdminController = new ArticleAdminController(
+      articleAdminService,
+    );
     const articleAdminRouter = new ArticleAdminRouter(articleAdminController);
 
     const authorRepository = new AuthorRepository(this.models.Author);
