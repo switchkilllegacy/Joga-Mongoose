@@ -15,7 +15,7 @@ const badRequest = (message) => {
   return error;
 };
 
-const validateArticleData = (data) => {
+const validateArticleData = (data, partial = false) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw badRequest('Article data must be an object');
   }
@@ -25,6 +25,14 @@ const validateArticleData = (data) => {
   }
 
   if (
+    partial &&
+    Object.keys(data).length === 0
+  ) {
+    throw badRequest('At least one article field must be provided');
+  }
+
+  if (
+    !partial &&
     REQUIRED_ARTICLE_FIELDS.some(
       (field) => !Object.prototype.hasOwnProperty.call(data, field),
     )
@@ -78,6 +86,33 @@ class ArticleAdminService extends ArticleService {
       ...validatedData,
       published: new Date(),
     });
+  };
+
+  getArticleById = async (id) => {
+    const article = await this.articleRepository.findByPk(id);
+
+    if (!article) {
+      const error = new Error(`Article with id "${id}" not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return article;
+  };
+
+  updateArticle = async (id, articleData) => {
+    const article = await this.articleRepository.updateByPk(
+      id,
+      validateArticleData(articleData, true),
+    );
+
+    if (!article) {
+      const error = new Error(`Article with id "${id}" not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return article;
   };
 }
 

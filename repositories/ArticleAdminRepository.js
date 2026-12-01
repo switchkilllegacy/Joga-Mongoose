@@ -6,6 +6,20 @@ class ArticleAdminRepository extends ArticleRepository {
     const article = await this.Article.create(articleData);
     return mapToEntity(article.toObject());
   };
+
+  findByPk = async (id) => {
+    const article = await this.Article.findById(id).lean();
+    return mapToEntity(article);
+  };
+
+  updateByPk = async (id, articleData) => {
+    const article = await this.Article.findByIdAndUpdate(id, articleData, {
+      returnDocument: 'after',
+      runValidators: true,
+    }).lean();
+
+    return mapToEntity(article);
+  };
 }
 
 module.exports = ArticleAdminRepository;
