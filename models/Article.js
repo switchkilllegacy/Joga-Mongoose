@@ -12,6 +12,12 @@ const articleSchema = new mongoose.Schema(
       ref: 'Author',
       required: true,
     },
+    tags: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Tag',
+      },
+    ],
   },
   {
     collection: 'articles',

@@ -1,9 +1,10 @@
 const mapToEntity = require('../utils/mapToEntity');
 
 class ArticleRepository {
-  constructor(ArticleModel, AuthorModel) {
+  constructor(ArticleModel, AuthorModel, TagModel) {
     this.Article = ArticleModel;
     this.Author = AuthorModel;
+    this.Tag = TagModel;
   }
 
   findAll = async () => {
@@ -14,6 +15,7 @@ class ArticleRepository {
   findBySlug = async (slug) => {
     const article = await this.Article.findOne({ slug })
       .populate({ path: 'author_id', model: this.Author, select: 'name' })
+      .populate({ path: 'tags', model: this.Tag, select: 'name' })
       .lean();
 
     return mapToEntity(article);

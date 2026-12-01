@@ -33,6 +33,7 @@ class Application {
     const articleRepository = new ArticleRepository(
       this.models.Article,
       this.models.Author,
+      this.models.Tag,
     );
     const articleService = new ArticleService(articleRepository);
     const articleController = new ArticleController(articleService);
