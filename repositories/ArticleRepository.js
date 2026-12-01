@@ -1,4 +1,4 @@
-const { toArticle } = require('./mappers');
+const mapToEntity = require('../utils/mapToEntity');
 
 class ArticleRepository {
   constructor(ArticleModel, AuthorModel) {
@@ -8,7 +8,7 @@ class ArticleRepository {
 
   findAll = async () => {
     const articles = await this.Article.find().lean();
-    return articles.map(toArticle);
+    return articles.map(mapToEntity);
   };
 
   findBySlug = async (slug) => {
@@ -16,17 +16,17 @@ class ArticleRepository {
       .populate({ path: 'author_id', model: this.Author, select: 'name' })
       .lean();
 
-    return article ? toArticle(article) : null;
+    return mapToEntity(article);
   };
 
   create = async (articleData) => {
     const article = await this.Article.create(articleData);
-    return toArticle(article.toObject());
+    return mapToEntity(article.toObject());
   };
 
   findByPk = async (id) => {
     const article = await this.Article.findById(id).lean();
-    return article ? toArticle(article) : null;
+    return mapToEntity(article);
   };
 
   updateByPk = async (id, articleData) => {
@@ -35,7 +35,7 @@ class ArticleRepository {
       runValidators: true,
     }).lean();
 
-    return article ? toArticle(article) : null;
+    return mapToEntity(article);
   };
 
   deleteByPk = async (id) => {

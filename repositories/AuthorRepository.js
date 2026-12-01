@@ -1,4 +1,4 @@
-const { toArticle, toAuthor } = require('./mappers');
+const mapToEntity = require('../utils/mapToEntity');
 
 class AuthorRepository {
   constructor(AuthorModel) {
@@ -7,7 +7,7 @@ class AuthorRepository {
 
   findAll = async () => {
     const authors = await this.Author.find().lean();
-    return authors.map(toAuthor);
+    return authors.map(mapToEntity);
   };
 
   findByIdWithArticles = async (id) => {
@@ -19,14 +19,7 @@ class AuthorRepository {
       .populate('articles')
       .lean();
 
-    if (!author) {
-      return null;
-    }
-
-    return {
-      ...toAuthor(author),
-      articles: (author.articles || []).map(toArticle),
-    };
+    return mapToEntity(author);
   };
 }
 
